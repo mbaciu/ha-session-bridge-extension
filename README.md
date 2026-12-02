@@ -1,0 +1,56 @@
+# HA Session Bridge (browser extension)
+
+Hands a portal session that **you** opened to the matching Home Assistant integration:
+Aqua Dumbrăvița (`aqua_dumbravita`), myPPC (`ppc_energy`) and My Orange (`orange_ro`). It never fills in a login form
+and never touches a CAPTCHA/Turnstile: you log in by hand, it only copies that session's
+cookies (including HttpOnly ones, which you can't copy by hand) to the integration's private
+webhook, then closes the portal tab so an idle page can't log the session out.
+
+## Install
+- **Chrome / Edge / Brave / Opera**: unzip, open `chrome://extensions`, enable *Developer mode*,
+  *Load unpacked* → select the folder.
+- **Firefox (121+)**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick
+  `manifest.json` (temporary until Firefox restarts; for a permanent install sign it as an
+  unlisted add-on on addons.mozilla.org, or use Firefox Developer Edition with
+  `xpinstall.signatures.required=false`). Firefox for Android supports it the same way.
+
+## In the Home Assistant browser (recommended, no install on your devices)
+Requires the **chromium** add-on from https://github.com/alexbelgium/hassio-addons. Copy this
+folder to `/share/ha-session-bridge`, set `config.js`:
+
+```js
+var PRESET = {hooks: {aqua: "http://172.30.32.1:8123/api/webhook/<aqua id>",
+                      ppc:  "http://172.30.32.1:8123/api/webhook/<ppc id>"},
+              closeTab: true, autoOpen: true};
+```
+add `"http://172.30.32.1:8123/*"` to `host_permissions`, and give the add-on the env var
+`CHROME_CLI=--load-extension=/share/ha-session-bridge --disable-features=DisableLoadExtensionCommandLineSwitch`.
+With `autoOpen`, the extension asks each integration every minute (GET on its webhook) whether
+it needs a session and opens that portal's login page (at most every 30 min). `config.js`
+contains private webhook ids: keep `/share` private. After editing the files, reload the
+extension (chrome://extensions → reload) or restart the add-on (a bumped `version` in
+`manifest.json` makes Chromium pick the new files up).
+
+## What else it does (for the Home Assistant browser on a phone)
+- **Pinned status tab** (`status.html`): keeps the browser running (in the add-on nothing restarts
+  Chromium if its last tab closes) and shows each portal: Connected / login needed / filling.
+- The add-on's stream (Selkies) shows **one viewer at a time**: opening it on a second device turns
+  the first one black. Chromium keeps running; reopen the page to get the picture back.
+- **Auto-open** (`autoOpen` in the preset): every minute it asks each integration's webhook
+  (`GET`) whether a session is needed and opens that portal's login page (at most every 30 min,
+  immediately when the phone fill page sent details).
+- **Fill from the phone:** on a login form it asks the integration (`GET …?take_fill=1`, via the
+  background worker) for details sent from the integration's fill page and fills the user and
+  password fields. Never submits.
+- **📋 Paste button** on the login pages: inserts the browser's clipboard into the field you tapped
+  (remote screens can't send Ctrl+V).
+- Permissions: `cookies`, `storage`, `notifications`, `alarms`, `clipboardRead`; host access only to
+  the two portals and your Home Assistant.
+
+## Set up (desktop browser)
+1. Home Assistant → Settings → Devices & services → *Aqua Dumbrăvița* → **Configure**: copy the
+   bridge address (`https://…/api/webhook/aqua_dumbravita_…`). Same for *PPC Energy*.
+2. Extension → Options: paste both, Save, allow access to your Home Assistant address.
+3. Log in to the portal as usual. The badge/popup shows "Connected"; the tab closes.
+
+When Home Assistant reports that a portal session ended, just log in again in that browser.

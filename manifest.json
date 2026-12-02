@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "HA Session Bridge",
+  "version": "0.6.1",
+  "description": "After YOU log in to Aqua Dumbrăvița or myPPC, hands that session to your Home Assistant integrations. Never logs in by itself.",
+  "permissions": [
+    "cookies",
+    "storage",
+    "notifications",
+    "alarms",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://aquadumbravita-portal.emsys.ro/*",
+    "https://myppc.ppcenergy.ro/*",
+    "https://www.orange.ro/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "config.js",
+      "portals.js",
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "HA Session Bridge",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ha-session-bridge@local",
+      "strict_min_version": "121.0"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://aquadumbravita-portal.emsys.ro/self_utilities/*",
+        "https://myppc.ppcenergy.ro/*",
+        "https://www.orange.ro/accounts/*",
+        "https://www.orange.ro/myaccount/*"
+      ],
+      "js": [
+        "paste.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
