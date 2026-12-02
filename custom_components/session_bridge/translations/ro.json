@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Session Bridge",
+        "description": "Instalează extensia HA Session Bridge în browserul Home Assistant (add-on **{addon}**) și o ține configurată pentru integrările Aqua Dumbrăvița, PPC Energy și Orange Romania: copiază extensia în /share/ha-session-bridge, setează CHROME_CLI, oprește porturile web neprotejate (3000/3001) și repornește browserul când s-a schimbat ceva.",
+        "data": {
+          "manage_addon": "Configurează și repornește automat add-on-ul browser"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Deja configurat.",
+      "no_chromium": "Nu am găsit add-on-ul Chromium. Adaugă repository-ul https://github.com/alexbelgium/hassio-addons în magazinul de add-on-uri, instalează 'chromium' și încearcă din nou.",
+      "no_supervisor": "Necesită Home Assistant OS sau Supervised."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HA Session Bridge",
+        "description": "Adresa Home Assistant văzută din add-on (implicit http://172.30.32.1:8123).",
+        "data": {
+          "manage_addon": "Configurează și repornește automat add-on-ul browser",
+          "ha_url": "Adresa Home Assistant (internă)"
+        }
+      }
+    }
+  },
+  "services": {
+    "sync": {
+      "name": "Sincronizează acum",
+      "description": "Reinstalează extensia în browserul Home Assistant și actualizează configurația.",
+      "fields": {
+        "restart_browser": {
+          "name": "Repornește browserul",
+          "description": "Repornește add-on-ul Chromium chiar dacă nu s-a schimbat nimic."
+        }
+      }
+    }
+  }
+}

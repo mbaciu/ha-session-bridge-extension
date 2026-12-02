@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Session Bridge",
+        "description": "Installs the HA Session Bridge extension in the Home Assistant browser (add-on **{addon}**) and keeps it configured for your Aqua Dumbrăvița, PPC Energy and Orange Romania integrations: it copies the extension to /share/ha-session-bridge, sets the add-on's CHROME_CLI, turns its unprotected web ports (3000/3001) off and restarts it when something changed.",
+        "data": {
+          "manage_addon": "Configure and restart the browser add-on automatically"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already set up.",
+      "no_chromium": "No Chromium add-on found. Add the repository https://github.com/alexbelgium/hassio-addons in the add-on store and install 'chromium', then try again.",
+      "no_supervisor": "This needs Home Assistant OS or Supervised (the Supervisor manages the browser add-on)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HA Session Bridge",
+        "description": "Home Assistant address as seen from the add-on (default http://172.30.32.1:8123).",
+        "data": {
+          "manage_addon": "Configure and restart the browser add-on automatically",
+          "ha_url": "Home Assistant address (internal)"
+        }
+      }
+    }
+  },
+  "services": {
+    "sync": {
+      "name": "Sync now",
+      "description": "Re-install the extension in the Home Assistant browser and update its configuration.",
+      "fields": {
+        "restart_browser": {
+          "name": "Restart the browser",
+          "description": "Restart the Chromium add-on even if nothing changed."
+        }
+      }
+    }
+  }
+}

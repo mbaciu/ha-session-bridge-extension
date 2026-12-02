@@ -1,0 +1,15 @@
+{
+  "domain": "session_bridge",
+  "name": "HA Session Bridge",
+  "codeowners": [
+    "@mbaciu"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/mbaciu/ha-session-bridge-extension",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/mbaciu/ha-session-bridge-extension/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.7.0"
+}

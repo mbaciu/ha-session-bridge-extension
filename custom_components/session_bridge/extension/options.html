@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HA Session Bridge – options</title>
+<style>
+body{font:14px system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#151a1e}
+h1{font-size:20px} label{display:block;margin:16px 0 4px;font-weight:600}
+input[type=url]{width:100%;padding:8px;border:1px solid #cfd8dc;border-radius:8px;font:13px monospace}
+button{margin-top:18px;padding:8px 16px;border:0;border-radius:8px;background:#1c9c8f;color:#fff;font-weight:600;cursor:pointer}
+.note{color:#5d6772;font-size:13px} #saved{margin-left:12px;color:#2d9a56}
+</style></head>
+<body>
+<h1>HA Session Bridge</h1>
+<p class="note">Paste each integration's bridge address. In Home Assistant: Settings → Devices &amp; services →
+the integration → <b>Configure</b> (it starts with your Home Assistant address and contains
+<code>/api/webhook/</code>). Keep these addresses private.</p>
+<div id="fields"></div>
+<label><input type="checkbox" id="closeTab"> Close the portal tab after a successful hand-over
+(recommended: an idle myPPC page logs itself out after 10 minutes, which would also end Home Assistant's session)</label>
+<button id="save">Save</button><span id="saved"></span>
+<script src="config.js"></script><script src="portals.js"></script><script src="options.js"></script>
+</body></html>

@@ -1,0 +1,9 @@
+sync:
+  name: Sync now
+  description: Re-install the extension in the Home Assistant browser and update its configuration.
+  fields:
+    restart_browser:
+      name: Restart the browser
+      description: Restart the Chromium add-on even if nothing changed.
+      selector:
+        boolean:
