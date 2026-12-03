@@ -9,3 +9,5 @@ CHROME_CLI = "--load-extension=/share/ha-session-bridge --disable-features=Disab
 # integrations that expose a session-bridge webhook (entry.data["webhook_id"]) -> extension portal key
 PORTALS = {"aqua_dumbravita": "aqua", "ppc_energy": "ppc", "orange_ro": "orange"}
 SYNC_INTERVAL_MIN = 10
+from datetime import timedelta
+QUIET_RESTART = timedelta(minutes=10)  # extension silent this long -> restart the browser add-on

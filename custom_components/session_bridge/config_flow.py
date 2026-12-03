@@ -7,7 +7,6 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import supervisor as sv
 from .const import CONF_ADDON, CONF_HA_URL, CONF_MANAGE_ADDON, DEFAULT_HA_URL, DOMAIN
@@ -25,7 +24,7 @@ class SessionBridgeFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         try:
-            slug = await sv.find_chromium(async_get_clientsession(self.hass))
+            slug = await sv.find_chromium(self.hass)
         except sv.SupervisorError:
             return self.async_abort(reason="no_supervisor")
         if not slug:

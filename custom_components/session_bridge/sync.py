@@ -8,7 +8,6 @@ from pathlib import Path
 import shutil
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import supervisor as sv
 from .const import CHROME_CLI, CONF_ADDON, CONF_HA_URL, CONF_MANAGE_ADDON, DEFAULT_HA_URL, PORTALS, SHARE_DIR
@@ -70,14 +69,13 @@ async def async_sync(hass: HomeAssistant, entry, *, force_restart: bool = False)
     result = {"portals": sorted(preset["hooks"]), "files_changed": changed, "addon": None, "restarted": False}
     if not entry.options.get(CONF_MANAGE_ADDON, entry.data.get(CONF_MANAGE_ADDON, True)):
         return result
-    session = async_get_clientsession(hass)
     try:
-        slug = entry.data.get(CONF_ADDON) or await sv.find_chromium(session)
+        slug = entry.data.get(CONF_ADDON) or await sv.find_chromium(hass)
         if not slug:
             _LOGGER.warning("No Chromium add-on found; install 'chromium' from github.com/alexbelgium/hassio-addons")
             return result
         result["addon"] = slug
-        info = await sv.addon_info(session, slug)
+        info = await sv.addon_info(hass, slug)
         opts = dict(info.get("options") or {})
         env = [e for e in (opts.get("env_vars") or []) if e.get("name") != "CHROME_CLI"]
         want_env = env + [{"name": "CHROME_CLI", "value": CHROME_CLI}]
@@ -86,12 +84,12 @@ async def async_sync(hass: HomeAssistant, entry, *, force_restart: bool = False)
         cfg_changed = opts.get("env_vars") != want_env or bool(want_net)
         if cfg_changed:
             opts["env_vars"] = want_env
-            await sv.set_addon(session, slug, options=opts, network={**net, **want_net} if want_net else None)
+            await sv.set_addon(hass, slug, options=opts, network={**net, **want_net} if want_net else None)
         if (changed or cfg_changed or force_restart) and info.get("state") == "started":
-            await sv.restart_addon(session, slug)
+            await sv.restart_addon(hass, slug)
             result["restarted"] = True
         elif info.get("state") != "started":
-            await sv._call(session, "POST", f"/addons/{slug}/start")
+            await sv.start_addon(hass, slug)
             result["restarted"] = True
     except sv.SupervisorError as err:
         _LOGGER.warning("HA Session Bridge could not configure the browser add-on: %s", err)

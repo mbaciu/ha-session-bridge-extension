@@ -1,51 +1,66 @@
-"""Tiny Supervisor REST client (Home Assistant OS / Supervised only)."""
+"""Supervisor access through Home Assistant's own client (hassio.get_supervisor_client).
+
+Home Assistant authenticates these calls itself, so this integration never reads the
+SUPERVISOR_TOKEN environment variable (HA flags integrations that do).
+Home Assistant OS / Supervised only.
+"""
 from __future__ import annotations
 
-import os
 from typing import Any
 
-import aiohttp
-
-URL = "http://supervisor"
+from homeassistant.core import HomeAssistant
 
 
 class SupervisorError(Exception):
     pass
 
 
-async def _call(session: aiohttp.ClientSession, method: str, path: str, payload: dict | None = None) -> Any:
-    token = os.environ.get("SUPERVISOR_TOKEN")
-    if not token:
+def _client(hass: HomeAssistant):
+    from homeassistant.components.hassio import get_supervisor_client
+    from homeassistant.helpers.hassio import is_hassio
+
+    if not is_hassio(hass):
         raise SupervisorError("not running under the Home Assistant Supervisor")
-    async with session.request(method, URL + path, json=payload,
-                               headers={"Authorization": f"Bearer {token}"}) as resp:
-        body = await resp.json(content_type=None)
-        if resp.status >= 400 or (isinstance(body, dict) and body.get("result") == "error"):
-            raise SupervisorError(f"{method} {path}: {body.get('message') if isinstance(body, dict) else resp.status}")
-        return body.get("data") if isinstance(body, dict) else body
+    return get_supervisor_client(hass)
 
 
-async def find_chromium(session) -> str | None:
+async def _run(coro):
+    from aiohasupervisor import SupervisorError as LibError
+
+    try:
+        return await coro
+    except LibError as err:
+        raise SupervisorError(str(err) or type(err).__name__) from err
+
+
+async def find_chromium(hass: HomeAssistant) -> str | None:
     """Slug of an installed Chromium browser add-on (alexbelgium 'chromium' or similar)."""
-    data = await _call(session, "GET", "/addons")
-    for a in (data or {}).get("addons", []):
-        if a.get("slug", "").endswith("_chromium") or a.get("slug") == "chromium":
-            return a["slug"]
+    for addon in await _run(_client(hass).addons.list()):
+        if addon.slug.endswith("_chromium") or addon.slug == "chromium":
+            return addon.slug
     return None
 
 
-async def addon_info(session, slug: str) -> dict:
-    return await _call(session, "GET", f"/addons/{slug}/info") or {}
+async def addon_info(hass: HomeAssistant, slug: str) -> dict[str, Any]:
+    info = await _run(_client(hass).addons.addon_info(slug))
+    return {"state": str(info.state), "options": dict(info.options or {}), "network": dict(info.network or {})}
 
 
-async def set_addon(session, slug: str, options: dict | None = None, network: dict | None = None) -> None:
-    payload: dict[str, Any] = {}
+async def set_addon(hass: HomeAssistant, slug: str, options: dict | None = None,
+                    network: dict | None = None) -> None:
+    from aiohasupervisor.models import AddonsOptions
+
+    kwargs: dict[str, Any] = {}
     if options is not None:
-        payload["options"] = options
+        kwargs["config"] = options
     if network is not None:
-        payload["network"] = network
-    await _call(session, "POST", f"/addons/{slug}/options", payload)
+        kwargs["network"] = network
+    await _run(_client(hass).addons.set_addon_options(slug, AddonsOptions(**kwargs)))
 
 
-async def restart_addon(session, slug: str) -> None:
-    await _call(session, "POST", f"/addons/{slug}/restart")
+async def restart_addon(hass: HomeAssistant, slug: str) -> None:
+    await _run(_client(hass).addons.restart_addon(slug))
+
+
+async def start_addon(hass: HomeAssistant, slug: str) -> None:
+    await _run(_client(hass).addons.start_addon(slug))
