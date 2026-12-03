@@ -11,7 +11,7 @@
   "issue_tracker": "https://github.com/mbaciu/ha-session-bridge-extension/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.7.2",
+  "version": "0.7.3",
   "after_dependencies": [
     "hassio"
   ]

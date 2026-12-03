@@ -16,37 +16,39 @@ webhook, then closes the portal tab so an idle page can't log the session out.
 
 ## In the Home Assistant browser (recommended, nothing to install on your devices)
 
-1. Add the add-on repository https://github.com/alexbelgium/hassio-addons and install the **chromium**
-   add-on (a normal desktop Chromium inside Home Assistant, opened from the sidebar).
-2. Install this repository in HACS (Custom repositories → this URL → type *Integration*), restart, then
+1. Add the app repository https://github.com/alexbelgium/hassio-addons (Settings → Apps → Install app →
+   ⋮ → Repositories) and install the **chromium** app (an add-on before 2026.12): a normal desktop
+   Chromium inside Home Assistant, opened from the sidebar.
+2. Install this repository: **Settings → Marketplace → Add from link** → this URL (HACS custom
+   repository before 2026.12), restart, then
    Settings → Devices & services → Add integration → **HA Session Bridge**.
 
 That's all. The **HA Session Bridge** integration (`custom_components/session_bridge`, which carries
 its own copy of the extension):
 - copies the extension to `/share/ha-session-bridge`;
 - writes `config.js` with the receiving address of every Aqua Dumbrăvița / PPC Energy / Orange Romania
-  integration you have (and Home Assistant's internal address `http://172.30.32.1:8123` - add-ons can't
+  integration you have (and Home Assistant's internal address `http://172.30.32.1:8123` - apps can't
   resolve `homeassistant` when they use their own DNS), and keeps it current as you add or remove them;
-- sets the add-on's `CHROME_CLI=--load-extension=/share/ha-session-bridge --disable-features=DisableLoadExtensionCommandLineSwitch`;
-- turns the add-on's web ports 3000/3001 off (through Ingress it's protected by your Home Assistant
+- sets the app's `CHROME_CLI=--load-extension=/share/ha-session-bridge --disable-features=DisableLoadExtensionCommandLineSwitch`;
+- turns the app's web ports 3000/3001 off (through Ingress it's protected by your Home Assistant
   login, on those ports it is not);
 - gives the extension a content-based version and restarts the browser only when something changed.
 
 It re-checks every 10 minutes; the action `session_bridge.sync` (optionally `restart_browser: true`)
-runs it now. Options: turn the add-on management off, or change the internal address.
+runs it now. Options: turn the app management off, or change the internal address.
 
 <details><summary>Manual setup (without the integration)</summary>
 
 Copy this folder to `/share/ha-session-bridge`, set `config.js`
 (`var PRESET = {hooks: {aqua: "http://172.30.32.1:8123/api/webhook/<id>", ...}, closeTab: true, autoOpen: true};`),
-add `"http://172.30.32.1:8123/*"` to `host_permissions`, set the add-on env var `CHROME_CLI` as above and
-restart the add-on. `config.js` then contains private webhook ids: keep `/share` private.
+add `"http://172.30.32.1:8123/*"` to `host_permissions`, set the app's env var `CHROME_CLI` as above and
+restart the app. `config.js` then contains private webhook ids: keep `/share` private.
 </details>
 
 ## What else it does (for the Home Assistant browser on a phone)
-- **Pinned status tab** (`status.html`): keeps the browser running (in the add-on nothing restarts
+- **Pinned status tab** (`status.html`): keeps the browser running (in the app nothing restarts
   Chromium if its last tab closes) and shows each portal: Connected / login needed / filling.
-- The add-on's stream (Selkies) shows **one viewer at a time**: opening it on a second device turns
+- The app's stream (Selkies) shows **one viewer at a time**: opening it on a second device turns
   the first one black. Chromium keeps running; reopen the page to get the picture back.
 - **Auto-open** (`autoOpen` in the preset): every minute it asks each integration's webhook
   (`GET`) whether a session is needed and opens that portal's login page (at most every 30 min,
